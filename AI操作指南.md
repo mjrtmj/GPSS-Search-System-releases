@@ -1,6 +1,6 @@
 # GPSS 檢索系統 — AI 操作指南（gpss-cli）
 
-版本: v0.5.5
+版本: v0.5.6
 
 本文件是給 **AI 代理**（Claude、ChatGPT、Codex、Copilot…）讀的操作合約。
 使用者只要把這份文件貼給 AI，AI 就能透過命令列操作本工具檢索 TIPO GPSS 全球專利資料庫。
@@ -31,7 +31,7 @@ gpss-cli --json <子命令> [參數]
 - exit code：
   - `0` 成功或正常空結果
   - `1` GPSS 查詢失敗（`kind` 為 `auth` / `ip_blocked` / `quota_exceeded` / `network` / `gpss`）或內部錯誤（`internal`）
-  - `2` 本機就能判定、你可以自行修正的問題：`config`（沒驗證碼）、`usage`（參數不對）、`invalid_query`（檢索式不對）
+  - `2` 本機就能判定、你可以自行修正的問題：`config`（沒驗證碼、設定檔壞掉或 API 端點不是官方主機）、`usage`（參數不對）、`invalid_query`（檢索式不對）
 
 ## 3. 子命令
 
@@ -130,7 +130,7 @@ API 走「單筆案號」軌，限制小得多：上班每小時 300／時段 3,
 
 | kind | 意思 | 你該做的事 |
 |---|---|---|
-| `config` | 沒有驗證碼或 config.json 壞掉 | 停下來請使用者在 GUI「設定」填驗證碼。**不要**自己猜或生成驗證碼 |
+| `config` | 沒有驗證碼、config.json 壞掉，或 `base_url` 不是官方主機（只允許 `https://tiponet.tipo.gov.tw/…`；此時未連線） | 停下來請使用者在 GUI「設定」填驗證碼或改回官方端點。**不要**自己猜或生成驗證碼，也**不要**自己改 `base_url` |
 | `auth` | 驗證碼不存在／過期 | **立刻停止，絕對不要重試**。連續嘗試無效碼會讓整台電腦的 IP 被 TIPO 封鎖。回報使用者 |
 | `ip_blocked` | IP 已被封 | 停止；請使用者聯絡 gpss-service@tipo.gov.tw 解封 |
 | `quota_exceeded` | 本時段配額用罄 | **不要重試硬打**。已取回的部分已保留在 output/。告訴使用者等配額回補（時段界線：週一～五 08:00／18:00）再續跑，大批匯出建議排平日 18:00 後或假日 |
